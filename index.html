@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Wandi Maulana, S.T. — Product Architecture, WMS/OMS &amp; Security QA</title>
+  <link rel="icon" type="image/jpeg" href="assets/avatar.jpg" />
+  <meta name="description" content="Personal portfolio of Wandi Maulana, S.T. (@gondrongless) — Product Manager, WMS/OMS workflow architect, Solana Web3 builder, automation engineer, and security QA researcher." />
+  <meta name="theme-color" content="#0A0B0D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A0B0D;
+      --surface-1: #101216;
+      --surface-2: #161920;
+      --surface-hover: #1C2028;
+      --border: rgba(242, 244, 248, 0.08);
+      --border-strong: rgba(242, 244, 248, 0.16);
+      --text-primary: #F2F4F8;
+      --text-secondary: #9CA4B3;
+      --text-muted: #6E7789;
+      --accent: #10D998;
+      --accent-soft: rgba(16, 217, 152, 0.12);
+      --accent-border: rgba(16, 217, 152, 0.3);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --scroll-offset: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(242, 244, 248, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 244, 248, 0.028) 1px, transparent 1px);
+      background-size: 64px 64px;
+      background-position: center var(--scroll-offset);
+      overflow-x: clip;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    img, video {
+      max-width: 100%;
+      display: block;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1184px;
+      margin: 0 auto;
+      padding-left: max(24px, env(safe-area-inset-left, 0px));
+      padding-right: max(24px, env(safe-area-inset-right, 0px));
+    }
+
+    /* Sticky Header + Scroll Telemetry Bar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(10, 11, 13, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 200ms var(--ease), border-color 200ms var(--ease);
+    }
+
+    .site-header.scrolled {
+      background-color: rgba(10, 11, 13, 0.95);
+      border-bottom-color: var(--border-strong);
+    }
+
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 2px;
+      background-color: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      min-width: 0;
+    }
+
+    .brand-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .brand-name {
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-handle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      position: relative;
+      padding: 4px;
+      border-radius: 10px;
+      background-color: rgba(22, 25, 32, 0.55);
+      border: 1px solid var(--border);
+    }
+
+    .nav-indicator {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: calc(100% - 8px);
+      border-radius: 7px;
+      background-color: var(--surface-hover);
+      border: 1px solid var(--accent-border);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+      transition: transform 340ms var(--ease), width 340ms var(--ease), opacity 220ms var(--ease);
+      will-change: transform, width;
+      z-index: 0;
+    }
+
+    .nav-links a {
+      padding: 7px 12px;
+      position: relative;
+      z-index: 1;
+      border-radius: 7px;
+      white-space: nowrap;
+      transition: color 180ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text-primary);
+    }
+
+    .nav-links a:active {
+      transform: scale(0.94);
+    }
+
+    .nav-links a.active {
+      color: var(--accent);
+    }
+
+    .brand {
+      transition: transform 180ms var(--ease);
+    }
+
+    .brand:active {
+      transform: scale(0.97);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .social-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-1);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-1);
+      color: var(--text-primary);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-drawer {
+      display: block;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      border-top: 1px solid transparent;
+      background-color: var(--surface-1);
+      padding: 0 16px;
+      transition: max-height 320ms var(--ease), opacity 240ms var(--ease), transform 280ms var(--ease), padding 280ms var(--ease), border-color 240ms var(--ease);
+    }
+
+    .mobile-drawer.open {
+      max-height: 420px;
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      border-top-color: var(--border);
+      padding: 12px 16px 16px;
+    }
+
+    .mobile-drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .mobile-drawer-links a {
+      display: flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .mobile-drawer-links a:hover,
+    .mobile-drawer-links a.active {
+      background-color: var(--surface-2);
+      color: var(--text-primary);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      background-color: var(--text-primary);
+      color: var(--bg);
+      font-size: 14px;
+      font-weight: 500;
+      transition: opacity 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface-1);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-hover);
+      border-color: rgba(242, 244, 248, 0.28);
+    }
+
+    /* Algora-Inspired Sticky Stacking Deck + Bidirectional Zoom-In Motion */
+    main#top {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .deck-panel {
+      position: sticky;
+      top: 64px;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(242, 244, 248, 0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 244, 248, 0.024) 1px, transparent 1px);
+      background-size: 64px 64px;
+      overflow: hidden;
+    }
+
+    .deck-panel:not(:first-child) {
+      border-top: 1px solid rgba(242, 244, 248, 0.14);
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.78);
+    }
+
+    .deck-panel-body {
+      position: relative;
+      transform-origin: 50% calc(100% - 50svh);
+      transition: transform 80ms linear;
+    }
+
+    .deck-panel-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5, 6, 8, 0.92) 0%, rgba(5, 6, 8, 0.82) 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+      transition: opacity 80ms linear;
+    }
+
+    .deck-panel.section-focus-in .deck-panel-body {
+      animation: sectionZoomArrive 520ms var(--ease) both;
+    }
+
+    .deck-index {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .deck-index::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      background-color: var(--accent);
+      opacity: 0.9;
+    }
+
+    @keyframes sectionZoomArrive {
+      0% {
+        opacity: 0.5;
+        transform: translate3d(0, 28px, 0) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 40px, 0) scale(0.91);
+      transform-origin: center center;
+      transition: opacity 540ms var(--ease), transform 580ms var(--ease);
+      will-change: opacity, transform;
+    }
+
+    .reveal[data-reveal-state="above"] {
+      opacity: 0;
+      transform: translate3d(0, -28px, 0) scale(0.93);
+    }
+
+    .reveal[data-reveal-state="below"] {
+      opacity: 0;
+      transform: translate3d(0, 42px, 0) scale(0.9);
+    }
+
+    .reveal.in-view,
+    .reveal[data-reveal-state="visible"] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .reveal-delay-1 { transition-delay: 80ms; }
+    .reveal-delay-2 { transition-delay: 160ms; }
+    .reveal-delay-3 { transition-delay: 240ms; }
+
+    .reveal.in-view.card-pop {
+      animation: cardZoomPop 420ms var(--ease) both;
+    }
+
+    @keyframes cardZoomPop {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.92);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* Kinetic Toast Notifications */
+    .toast-stack {
+      position: fixed;
+      right: max(20px, env(safe-area-inset-right, 0px));
+      bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+      max-width: min(360px, calc(100vw - 32px));
+    }
+
+    .toast {
+      position: relative;
+      overflow: hidden;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: rgba(16, 18, 22, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      transform: translate3d(0, 18px, 0) scale(0.94);
+      opacity: 0;
+      transition: transform 320ms var(--ease), opacity 260ms var(--ease);
+    }
+
+    .toast.show {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+
+    .toast.hide {
+      transform: translate3d(18px, 0, 0) scale(0.96);
+      opacity: 0;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .toast-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .toast-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .toast-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 100%;
+      background-color: var(--accent);
+      transform-origin: left center;
+      animation: toastDrain 2800ms linear forwards;
+    }
+
+    @keyframes toastDrain {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 56px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-1);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      max-width: 100%;
+    }
+
+    .status-line span:last-child {
+      overflow-wrap: anywhere;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 4.6vw, 54px);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      max-width: 16ch;
+      margin-bottom: 20px;
+    }
+
+    .hero-lead {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 54ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .meta-val.accent {
+      color: var(--accent);
+    }
+
+    .meta-lbl {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Protocol Node Dossier */
+    .dossier-card {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface-1);
+      overflow: hidden;
+    }
+
+    .dossier-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      gap: 12px;
+    }
+
+    .dossier-id {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dossier-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .dossier-tab {
+      padding: 8px 12px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .dossier-tab:hover {
+      color: var(--text-secondary);
+    }
+
+    .dossier-tab[aria-selected="true"] {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+    }
+
+    .dossier-body {
+      padding: 20px;
+    }
+
+    .ledger-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: panelZoomIn 320ms var(--ease) both;
+    }
+
+    .ledger-rows[hidden] {
+      display: none;
+    }
+
+    @keyframes panelZoomIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .ledger-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .ledger-k {
+      color: var(--text-muted);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .ledger-v {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--text-primary);
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .ledger-v.ok {
+      color: var(--accent);
+    }
+
+    .dossier-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background-color: var(--surface-2);
+    }
+
+    .dossier-addr {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .copy-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      padding: 8px 12px;
+      min-height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-border);
+      background-color: var(--accent-soft);
+      flex-shrink: 0;
+      transition: background-color 150ms var(--ease);
+    }
+
+    .copy-btn:hover {
+      background-color: rgba(16, 217, 152, 0.2);
+    }
+
+    /* Sections */
+    .section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 64px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: clamp(24px, 3vw, 28px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 60ch;
+    }
+
+    /* Filter pills */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-1);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .filter-btn:active {
+      transform: scale(0.95);
+    }
+
+    .filter-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Asymmetric Project Grid */
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .project-card {
+      grid-column: span 6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--surface-1);
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    .project-card.featured { grid-column: span 7; }
+    .project-card.compact { grid-column: span 5; }
+
+    .project-card:hover {
+      border-color: var(--border-strong);
+      background-color: var(--surface-2);
+    }
+
+    .project-card[hidden] { display: none; }
+
+    .project-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .project-cat {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .project-year {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .project-card h3 {
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+
+    .project-card p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Media Showcase & Video Player */
+    .video-feature {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface-1);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .video-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface-2);
+      flex-wrap: wrap;
+    }
+
+    .video-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .video-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .video-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .video-shell {
+      position: relative;
+      width: 100%;
+      background-color: #050608;
+      aspect-ratio: 16 / 9;
+    }
+
+    .video-shell video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: #050608;
+    }
+
+    .video-caption {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-card {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--surface-1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 220ms var(--ease), background-color 220ms var(--ease), transform 280ms var(--ease);
+    }
+
+    .gallery-card:hover,
+    .gallery-card[data-lit="true"] {
+      border-color: var(--accent-border);
+      background-color: var(--surface-2);
+      transform: translateY(-2px);
+    }
+
+    .gallery-thumb-btn {
+      position: relative;
+      width: 100%;
+      padding: 0;
+      background-color: #080A0E;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .exhibit-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background-color: #0E1117;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .exhibit-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .exhibit-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: rgba(242, 244, 248, 0.16);
+    }
+
+    .gallery-card:hover .exhibit-dots span:first-child,
+    .gallery-card[data-lit="true"] .exhibit-dots span:first-child {
+      background-color: var(--accent);
+    }
+
+    .exhibit-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-secondary);
+    }
+
+    .exhibit-badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background-color: rgba(242, 244, 248, 0.04);
+      font-size: 10px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: border-color 220ms var(--ease), color 220ms var(--ease);
+    }
+
+    .gallery-card:hover .exhibit-badge,
+    .gallery-card[data-lit="true"] .exhibit-badge {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .exhibit-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      padding: 14px;
+      background-color: #07090D;
+      background-image: radial-gradient(rgba(242, 244, 248, 0.065) 1px, transparent 1px);
+      background-size: 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .exhibit-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(242, 244, 248, 0.12);
+      background-color: #0B0D12;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    .exhibit-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 11, 13, 0) 62%, rgba(10, 11, 13, 0.42) 100%);
+      pointer-events: none;
+      transition: opacity 260ms var(--ease);
+    }
+
+    .gallery-card:hover .exhibit-screen::after,
+    .gallery-card[data-lit="true"] .exhibit-screen::after {
+      opacity: 0.35;
+    }
+
+    .gallery-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      filter: saturate(0.84) brightness(0.92);
+      transform: scale(1.01);
+      transition: transform 420ms var(--ease), filter 320ms var(--ease);
+    }
+
+    .gallery-card:hover .gallery-thumb-btn img,
+    .gallery-card[data-lit="true"] .gallery-thumb-btn img {
+      transform: scale(1.045);
+      filter: saturate(1.06) brightness(1);
+    }
+
+    /* Theme-harmonized Dark Blueprint CAD mode for white-paper architectural diagrams */
+    .gallery-thumb-btn[data-visual-mode="dark-blueprint"] .exhibit-screen {
+      background-color: #11141B;
+      border-color: rgba(16, 217, 152, 0.22);
+    }
+
+    .gallery-thumb-btn[data-visual-mode="dark-blueprint"] img {
+      object-fit: contain;
+      object-position: center center;
+      background-color: #ffffff;
+      filter: invert(0.92) hue-rotate(180deg) contrast(1.08) brightness(0.92) saturate(1.1);
+      transform: scale(1);
+    }
+
+    .gallery-card:hover .gallery-thumb-btn[data-visual-mode="dark-blueprint"] img,
+    .gallery-card[data-lit="true"] .gallery-thumb-btn[data-visual-mode="dark-blueprint"] img {
+      transform: scale(1.03);
+      filter: invert(0.91) hue-rotate(180deg) contrast(1.12) brightness(0.98) saturate(1.2);
+    }
+
+    /* Tight dark-window crop for API Assistant so white outer poster borders never show in card */
+    .gallery-thumb-btn[data-visual-mode="poster-crop"] img {
+      object-fit: cover;
+      object-position: center 33%;
+      transform: scale(1.16);
+      filter: saturate(0.92) brightness(0.95);
+    }
+
+    .gallery-card:hover .gallery-thumb-btn[data-visual-mode="poster-crop"] img,
+    .gallery-card[data-lit="true"] .gallery-thumb-btn[data-visual-mode="poster-crop"] img {
+      transform: scale(1.2);
+      filter: saturate(1.05) brightness(1.02);
+    }
+
+    .exhibit-hint {
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      z-index: 2;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(242, 244, 248, 0.16);
+      background-color: rgba(10, 11, 13, 0.84);
+      backdrop-filter: blur(8px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+      pointer-events: none;
+    }
+
+    .gallery-card:hover .exhibit-hint,
+    .gallery-card[data-lit="true"] .exhibit-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .lightbox-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lightbox-mode-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-border);
+      background-color: var(--accent-soft);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .lightbox-mode-btn[hidden] {
+      display: none;
+    }
+
+    .lightbox-img.blueprint-dark {
+      filter: invert(0.92) hue-rotate(180deg) contrast(1.06) brightness(0.94) saturate(1.1);
+    }
+
+    .gallery-body {
+      padding: 18px 20px 20px;
+    }
+
+    .gallery-cat {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .gallery-body h3 {
+      font-size: 17px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .gallery-body p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(5, 6, 8, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: lightboxFadeIn 220ms var(--ease) both;
+    }
+
+    .lightbox[hidden] {
+      display: none;
+    }
+
+    @keyframes lightboxFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes lightboxZoomIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .lightbox-bar {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .lightbox-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .lightbox-close {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface-2);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .lightbox-img {
+      max-width: min(1080px, 100%);
+      max-height: 80vh;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      object-fit: contain;
+      animation: lightboxZoomIn 280ms var(--ease) both;
+    }
+
+    /* Experience Timeline Ledger */
+    .exp-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--surface-1);
+      overflow: hidden;
+    }
+
+    .exp-item {
+      display: grid;
+      grid-template-columns: 204px minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exp-item:last-child {
+      border-bottom: none;
+    }
+
+    .exp-period {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .exp-loc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .exp-role {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .exp-org {
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .exp-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .exp-bullets li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .exp-bullets li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+    }
+
+    /* Background & Capabilities Split */
+    .bg-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .panel {
+      padding: 24px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--surface-1);
+    }
+
+    .panel h3 {
+      font-size: 17px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .skill-group {
+      margin-bottom: 20px;
+    }
+
+    .skill-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .skill-group-title {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .edu-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .edu-meta {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .edu-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+
+    .cert-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cert-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .cert-year {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Connect & Footer */
+    .connect-section {
+      padding: 64px 0;
+      scroll-margin-top: 64px;
+    }
+
+    .connect-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface-1);
+      flex-wrap: wrap;
+    }
+
+    .connect-box h2 {
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .connect-box p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 48ch;
+    }
+
+    .social-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface-2);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .social-pill:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--accent-border);
+    }
+
+    .social-pill svg {
+      width: 18px;
+      height: 18px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .social-pill:hover svg {
+      color: var(--accent);
+    }
+
+    .site-footer {
+      padding: 24px 0 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Responsive Breakpoints (Tablet, iPhone 375/390px, Android 360/412px) */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .bg-grid,
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+      .project-card,
+      .project-card.featured,
+      .project-card.compact {
+        grid-column: span 12;
+      }
+      .exp-item {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 880px) {
+      .nav-links,
+      .nav-actions .social-row {
+        display: none;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+      }
+      .hero {
+        padding: 36px 0 40px;
+      }
+      .section,
+      .connect-section {
+        padding: 44px 0;
+      }
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .hero-actions a {
+        width: 100%;
+      }
+      .hero-meta {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .meta-val {
+        font-size: 18px;
+      }
+      .meta-lbl {
+        font-size: 12px;
+      }
+      .ledger-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .ledger-v {
+        text-align: left;
+      }
+      .dossier-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .copy-btn {
+        width: 100%;
+      }
+      .project-card,
+      .panel,
+      .exp-item,
+      .connect-box {
+        padding: 20px;
+      }
+      .cert-list li {
+        flex-direction: column;
+        gap: 2px;
+      }
+      .social-cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+      .social-pill {
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-bg-drift { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Wandi Maulana home">
+        <img src="assets/avatar.jpg" alt="Wandi Maulana profile photo" class="brand-avatar" width="34" height="34" />
+        <span class="brand-text">
+          <span class="brand-name">Wandi Maulana</span>
+          <span class="brand-handle">@gondrongless</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+        <a href="#work">Selected work</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#experience">Experience</a>
+        <a href="#background">Background</a>
+        <a href="#connect">Connect</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="social-row">
+          <a class="icon-btn" href="https://github.com/gondrongmedsos-lgtm" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          </a>
+          <a class="icon-btn" href="https://www.linkedin.com/in/wandi-maulana-72186a190" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <a class="icon-btn" href="https://instagram.com/wandimaulanaa" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+          </a>
+        </div>
+
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-links">
+        <a href="#work">Selected work</a>
+        <a href="#showcase">Showcase &amp; demo</a>
+        <a href="#experience">Experience</a>
+        <a href="#background">Background</a>
+        <a href="#connect">Connect</a>
+      </div>
+      <div class="social-row">
+        <a class="icon-btn" href="https://github.com/gondrongmedsos-lgtm" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+        </a>
+        <a class="icon-btn" href="https://www.linkedin.com/in/wandi-maulana-72186a190" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a class="icon-btn" href="https://instagram.com/wandimaulanaa" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+        </a>
+        <a class="icon-btn" href="https://x.com/wandimaulanaa" target="_blank" rel="noopener noreferrer" aria-label="X profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="reveal in-view">
+          <div class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>wandimaulana.cv · Bandung, Indonesia · Product, Automation &amp; Security QA</span>
+          </div>
+
+          <h1>Systems architecture for warehouse ops, automation, and security QA</h1>
+
+          <p class="hero-lead">
+            Wandi Maulana, S.T. — Industrial Engineering graduate and Product Manager with 6+ years bridging physical warehouse operations and IT engineering. I ship zero-to-one WMS/OMS rollouts, Apps Script and Python workflows, Solana Web3 utilities, and source-to-sink security audits.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#showcase" class="btn-primary">Watch Solana demo &amp; gallery</a>
+            <a href="CV-Wandi-Maulana.pdf" download class="btn-secondary">Download resume (PDF)</a>
+          </div>
+
+          <div class="hero-meta">
+            <div>
+              <div class="meta-val">6+ yrs</div>
+              <div class="meta-lbl">Ops to IT product track</div>
+            </div>
+            <div>
+              <div class="meta-val accent">200+</div>
+              <div class="meta-lbl">FE/BE tickets delivered</div>
+            </div>
+            <div>
+              <div class="meta-val">3.46</div>
+              <div class="meta-lbl">Industrial Eng. GPA</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="dossier-card reveal in-view reveal-delay-1" aria-label="Operator profile dossier">
+          <div class="dossier-bar">
+            <span class="dossier-id">
+              <span class="status-dot" aria-hidden="true"></span>
+              operator://wandi-maulana
+            </span>
+            <span>UTC+7</span>
+          </div>
+
+          <div class="dossier-tabs" role="tablist" aria-label="Dossier views">
+            <button class="dossier-tab" role="tab" aria-selected="true" data-tab="architecture">Architecture</button>
+            <button class="dossier-tab" role="tab" aria-selected="false" data-tab="shipped">Shipped</button>
+            <button class="dossier-tab" role="tab" aria-selected="false" data-tab="security">Security</button>
+          </div>
+
+          <div class="dossier-body">
+            <div class="ledger-rows" id="tab-architecture" role="tabpanel">
+              <div class="ledger-row">
+                <span class="ledger-k">Primary role</span>
+                <span class="ledger-v">Product Manager (WMS/OMS)</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">Current company</span>
+                <span class="ledger-v">PTS.sc / Triputra Group</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">Core stack</span>
+                <span class="ledger-v">Apps Script, Python, Plane API</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">Testing matrix</span>
+                <span class="ledger-v">Windows 11, macOS M1, Android 16</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">Availability</span>
+                <span class="ledger-v ok">Active / Remote</span>
+              </div>
+            </div>
+
+            <div class="ledger-rows" id="tab-shipped" role="tabpanel" hidden>
+              <div class="ledger-row">
+                <span class="ledger-k">backyardgarage31.cv</span>
+                <span class="ledger-v ok">Live web app</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">ITS Plan Auto-Bots</span>
+                <span class="ledger-v">Apps Script + WA / GChat</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">WMS.Praktis &amp; Simpan</span>
+                <span class="ledger-v">0-to-1 rollout</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">RentSweep (Solana)</span>
+                <span class="ledger-v">Superteam Earn build</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">FE/BE PRDs</span>
+                <span class="ledger-v">200+ specs &amp; UI mockups</span>
+              </div>
+            </div>
+
+            <div class="ledger-rows" id="tab-security" role="tabpanel" hidden>
+              <div class="ledger-row">
+                <span class="ledger-k">Researcher alias</span>
+                <span class="ledger-v ok">@gondrongless</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">Bounty platforms</span>
+                <span class="ledger-v">HackerOne, Bugcrowd, Wordfence</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">Crowdtesting QA</span>
+                <span class="ledger-v">Test IO &amp; uTest (ID 3208545)</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">Focus areas</span>
+                <span class="ledger-v">OSS APIs, WordPress, AuthZ</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-k">Methodology</span>
+                <span class="ledger-v">Source-to-sink + DevTools</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dossier-footer">
+            <span class="dossier-addr">wandimaulanaaaa@gmail.com</span>
+            <button type="button" class="copy-btn" id="copyEmailBtn">Copy email</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <h2 class="section-title">Selected work</h2>
+            <p class="section-sub">Production systems, automation tooling, Solana Web3 builds, and security QA workflows delivered across supply chain and software teams.</p>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Filter projects by category">
+            <button class="filter-btn" aria-pressed="true" data-filter="all">All</button>
+            <button class="filter-btn" aria-pressed="false" data-filter="product">WMS &amp; Product</button>
+            <button class="filter-btn" aria-pressed="false" data-filter="automation">Web3 &amp; Automation</button>
+            <button class="filter-btn" aria-pressed="false" data-filter="security">QA &amp; Security</button>
+          </div>
+        </div>
+
+        <div class="project-grid">
+          <article class="project-card featured reveal" data-category="product">
+            <div>
+              <div class="project-top">
+                <span class="project-cat">WMS / Product Architecture</span>
+                <span class="project-year">2024 – Present</span>
+              </div>
+              <h3>WMS.Praktis &amp; <a href="https://simpan.praktis.co/" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Simpan.Praktis</a> Zero-to-One Rollout</h3>
+              <p>
+                Led end-to-end product rollout from zero active usage into daily fulfillment operations at <a href="https://praktis.co/" target="_blank" rel="noopener noreferrer" style="color: var(--text-primary); text-decoration: underline;">PT. Prakasa Triputra Solusi (Praktis / Triputra Group)</a>. Authored 200+ FE/BE product tickets covering PRDs, user flows, interactive UI mockups, endpoint and variable mapping, edge cases, UAT, and stock-variance QA.
+              </p>
+            </div>
+            <div class="tag-list">
+              <span class="tag">WMS / OMS</span>
+              <span class="tag">FE/BE Specs</span>
+              <span class="tag">Plane (ITS Plan)</span>
+              <span class="tag">UAT &amp; Stock QA</span>
+            </div>
+          </article>
+
+          <article class="project-card compact reveal reveal-delay-1" data-category="automation">
+            <div>
+              <div class="project-top">
+                <span class="project-cat">Web3 / Solana</span>
+                <span class="project-year">2026</span>
+              </div>
+              <h3>RentSweep — Solana Rent Recovery</h3>
+              <p>
+                Solana ecosystem utility built for Superteam Earn to inspect wallet token accounts, surface reclaimable SOL rent from zero-balance accounts, and execute clean batch closures with transparent transaction previews.
+              </p>
+            </div>
+            <div class="tag-list">
+              <span class="tag">Solana</span>
+              <span class="tag">Web3</span>
+              <span class="tag">Superteam Earn</span>
+            </div>
+          </article>
+
+          <article class="project-card compact reveal" data-category="product">
+            <div>
+              <div class="project-top">
+                <span class="project-cat">Web App / Custom Build</span>
+                <span class="project-year">Live · 2026</span>
+              </div>
+              <h3>Backyard Garage 31 — Interactive Paint Simulator</h3>
+              <p>
+                Designed and built <a href="https://backyardgarage31.cv" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">backyardgarage31.cv</a> from scratch — an HD interactive motorcycle body and wheel paint simulator supporting Indonesian motorbike models with instant WhatsApp ordering.
+              </p>
+            </div>
+            <div class="tag-list">
+              <span class="tag">backyardgarage31.cv</span>
+              <span class="tag">Interactive UI</span>
+              <span class="tag">WhatsApp Funnel</span>
+            </div>
+          </article>
+
+          <article class="project-card featured reveal reveal-delay-1" data-category="automation">
+            <div>
+              <div class="project-top">
+                <span class="project-cat">Automation / Ops Engineering</span>
+                <span class="project-year">2024 – 2026</span>
+              </div>
+              <h3>ITS Plan Ticket Radar &amp; Automated WhatsApp / Google Chat Bots</h3>
+              <p>
+                Engineered an end-to-end Google Apps Script and Python automation pipeline that automatically pulls live tickets from ITS Plan (Plane API), populates a real-time WMS Ticket Radar dashboard in Google Sheets, and dispatches scheduled release alerts and weekly EOW reminders directly to WhatsApp (Fonnte) and Google Chat Spaces without manual intervention.
+              </p>
+            </div>
+            <div class="tag-list">
+              <span class="tag">Google Apps Script</span>
+              <span class="tag">Plane (ITS Plan) API</span>
+              <span class="tag">WhatsApp Automation</span>
+              <span class="tag">Google Chat Bots</span>
+              <span class="tag">Python Sync Bridge</span>
+            </div>
+          </article>
+
+          <article class="project-card compact reveal" data-category="product">
+            <div>
+              <div class="project-top">
+                <span class="project-cat">Consulting / Operations</span>
+                <span class="project-year">PT Kasuat · Client: Alcavella</span>
+              </div>
+              <h3>Warehouse Layout, Automation &amp; 5R Transformation</h3>
+              <p>
+                Independent operations consultant at PT Kasuat serving Alcavella. Delivered facility layout redesign proposals to improve flow efficiency, built operational workflow automations, and revitalized 5R workplace standards across floor teams.
+              </p>
+            </div>
+            <div class="tag-list">
+              <span class="tag">Facility Layout</span>
+              <span class="tag">Automation</span>
+              <span class="tag">5R Standards</span>
+              <span class="tag">Operations Consulting</span>
+            </div>
+          </article>
+
+          <article class="project-card featured reveal reveal-delay-1" data-category="security">
+            <div>
+              <div class="project-top">
+                <span class="project-cat">Security Research &amp; QA</span>
+                <span class="project-year">2022 – Present</span>
+              </div>
+              <h3>Cross-Platform Exploratory QA &amp; Code Auditing</h3>
+              <p>
+                Active security researcher (@gondrongless) on HackerOne, Bugcrowd, and Wordfence alongside crowdtesting QA across Test IO and uTest. Focuses on source-to-sink code auditing, authorization boundary testing, Chrome DevTools network/console diagnostics, and reproducible vulnerability reports across Windows, macOS, and Android.
+              </p>
+            </div>
+            <div class="tag-list">
+              <span class="tag">HackerOne</span>
+              <span class="tag">Bugcrowd</span>
+              <span class="tag">Wordfence</span>
+              <span class="tag">Test IO &amp; uTest</span>
+              <span class="tag">Chrome DevTools</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="showcase">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <h2 class="section-title">Showcase &amp; live demo</h2>
+            <p class="section-sub">Playable Solana product demo and visual snapshots from shipped architecture flows, Web3 builds, and automation systems. Tap any visual to inspect full-size.</p>
+          </div>
+        </div>
+
+        <div class="video-feature reveal">
+          <div class="video-bar">
+            <div class="video-title-wrap">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="video-title">RentSweep — Solana Token Account Rent Recovery (1080p Demo)</span>
+            </div>
+            <span class="video-meta">MP4 · 1080p · Solana / Superteam Earn</span>
+          </div>
+          <div class="video-shell">
+            <video controls playsinline preload="metadata" aria-label="RentSweep Solana demo video">
+              <source src="assets/rentsweep-demo-1080p.mp4" type="video/mp4" />
+              Your browser does not support embedded HTML5 video.
+            </video>
+          </div>
+          <div class="video-caption">
+            End-to-end walkthrough of RentSweep on Solana: scanning wallet token accounts, isolating empty accounts holding locked SOL rent, previewing net recoverable lamports, and closing accounts cleanly in a single flow.
+          </div>
+        </div>
+
+        <div class="gallery-grid">
+          <article class="gallery-card reveal">
+            <button type="button" class="gallery-thumb-btn" data-visual-mode="dark-ui" data-lightbox-src="assets/showcase-backyardgarage31.jpg" data-lightbox-title="Backyard Garage 31 — Interactive Motorcycle Paint Simulator (backyardgarage31.cv)">
+              <div class="exhibit-chrome">
+                <span class="exhibit-file">
+                  <span class="exhibit-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  backyardgarage31.cv
+                </span>
+                <span class="exhibit-badge">LIVE APP</span>
+              </div>
+              <div class="exhibit-viewport">
+                <div class="exhibit-screen">
+                  <img src="assets/showcase-backyardgarage31.jpg" alt="Backyard Garage 31 live web application visual" loading="lazy" />
+                </div>
+                <span class="exhibit-hint">Inspect full-size</span>
+              </div>
+            </button>
+            <div class="gallery-body">
+              <div class="gallery-cat">Live Web App · backyardgarage31.cv</div>
+              <h3>Backyard Garage 31 by Taufiq</h3>
+              <p>Full custom web application built end-to-end: HD motorcycle body and wheel paint simulator with direct WhatsApp order routing. <a href="https://backyardgarage31.cv" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Visit live site</a></p>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal reveal-delay-1">
+            <button type="button" class="gallery-thumb-btn" data-visual-mode="dark-blueprint" data-lightbox-src="assets/showcase-layout-suggestion.jpg" data-lightbox-title="Facility & Warehouse Layout Redesign Proposal (Consulting Work)">
+              <div class="exhibit-chrome">
+                <span class="exhibit-file">
+                  <span class="exhibit-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  warehouse-layout-rev3.cad
+                </span>
+                <span class="exhibit-badge">CAD · 5R</span>
+              </div>
+              <div class="exhibit-viewport">
+                <div class="exhibit-screen">
+                  <img src="assets/showcase-layout-suggestion.jpg" alt="Facility and warehouse layout redesign proposal" loading="lazy" />
+                </div>
+                <span class="exhibit-hint">Inspect blueprint</span>
+              </div>
+            </button>
+            <div class="gallery-body">
+              <div class="gallery-cat">Consulting / Layout &amp; 5R</div>
+              <h3>Facility &amp; Warehouse Layout Proposal</h3>
+              <p>Custom floor-plan layout redesign developed for operations consulting—optimizing material flow, workstation zoning, space utilization, and 5R visual standards.</p>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal">
+            <button type="button" class="gallery-thumb-btn" data-visual-mode="dark-blueprint" data-lightbox-src="assets/showcase-wms-blueprint.png" data-lightbox-title="Warehouse Relocation & WMS Architecture Flowchart">
+              <div class="exhibit-chrome">
+                <span class="exhibit-file">
+                  <span class="exhibit-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  wms-relocation-flow.arch
+                </span>
+                <span class="exhibit-badge">WMS FLOW</span>
+              </div>
+              <div class="exhibit-viewport">
+                <div class="exhibit-screen">
+                  <img src="assets/showcase-wms-blueprint.png" alt="Warehouse relocation and WMS architecture flowchart" loading="lazy" />
+                </div>
+                <span class="exhibit-hint">Inspect blueprint</span>
+              </div>
+            </button>
+            <div class="gallery-body">
+              <div class="gallery-cat">WMS / Operations Architecture</div>
+              <h3>Warehouse Relocation &amp; Fulfillment Flowchart</h3>
+              <p>End-to-end operational blueprint mapping inventory cutover, stock reconciliation checkpoints, inbound/outbound handoffs, and exception handling during multi-hub warehouse transitions.</p>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal reveal-delay-1">
+            <button type="button" class="gallery-thumb-btn" data-visual-mode="dark-ui" data-lightbox-src="assets/showcase-solana-tokenpocket.png" data-lightbox-title="Solana Ecosystem Build — TokenPocket Integration">
+              <div class="exhibit-chrome">
+                <span class="exhibit-file">
+                  <span class="exhibit-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  tokenpocket-solana.ui
+                </span>
+                <span class="exhibit-badge">SOLANA</span>
+              </div>
+              <div class="exhibit-viewport">
+                <div class="exhibit-screen">
+                  <img src="assets/showcase-solana-tokenpocket.png" alt="Solana TokenPocket integration showcase visual" loading="lazy" />
+                </div>
+                <span class="exhibit-hint">Inspect full-size</span>
+              </div>
+            </button>
+            <div class="gallery-body">
+              <div class="gallery-cat">Web3 / Solana Ecosystem</div>
+              <h3>TokenPocket Solana Feature Showcase</h3>
+              <p>Product communication and visual proof-of-work highlighting multi-chain wallet execution, on-chain transaction verification, and streamlined Solana onboarding flows.</p>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal">
+            <button type="button" class="gallery-thumb-btn" data-visual-mode="dark-ui" data-lightbox-src="assets/showcase-solana-transit.png" data-lightbox-title="Solana Cross-Chain Utility — Transit Swap Showcase">
+              <div class="exhibit-chrome">
+                <span class="exhibit-file">
+                  <span class="exhibit-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  transit-swap-router.sol
+                </span>
+                <span class="exhibit-badge">DEFI</span>
+              </div>
+              <div class="exhibit-viewport">
+                <div class="exhibit-screen">
+                  <img src="assets/showcase-solana-transit.png" alt="Solana Transit Swap showcase visual" loading="lazy" />
+                </div>
+                <span class="exhibit-hint">Inspect full-size</span>
+              </div>
+            </button>
+            <div class="gallery-body">
+              <div class="gallery-cat">Web3 / DeFi Routing</div>
+              <h3>Transit Swap Solana Routing Showcase</h3>
+              <p>Visual architecture breakdown of cross-chain swap routing, slippage visibility, and rapid Solana settlement UX designed for everyday Web3 operators.</p>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal reveal-delay-1">
+            <button type="button" class="gallery-thumb-btn" data-visual-mode="poster-crop" data-lightbox-src="assets/showcase-api-assistant.png" data-lightbox-title="Workflow Automation & API Assistant (Private Endpoints Redacted)">
+              <div class="exhibit-chrome">
+                <span class="exhibit-file">
+                  <span class="exhibit-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  api-assistant-runner.app
+                </span>
+                <span class="exhibit-badge">REDACTED</span>
+              </div>
+              <div class="exhibit-viewport">
+                <div class="exhibit-screen">
+                  <img src="assets/showcase-api-assistant.png" alt="Workflow automation and API assistant showcase with redacted endpoints" loading="lazy" />
+                </div>
+                <span class="exhibit-hint">Inspect redacted UI</span>
+              </div>
+            </button>
+            <div class="gallery-body">
+              <div class="gallery-cat">Automation / API Engineering</div>
+              <h3>Workflow Automation &amp; API Assistant</h3>
+              <p>Custom desktop API runner for single-shot and bulk warehouse operations, connecting internal WMS boards, CSV queues, and real-time response guards (private endpoints redacted).</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="experience">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <h2 class="section-title">Experience</h2>
+            <p class="section-sub">Six years progressing from FMCG warehouse supervision and multi-hub fulfillment management into internal IT Product Support and Product Management.</p>
+          </div>
+        </div>
+
+        <div class="exp-list">
+          <div class="exp-item reveal">
+            <div>
+              <div class="exp-period">Consulting / Side Engagement</div>
+              <div class="exp-loc">Indonesia</div>
+            </div>
+            <div>
+              <div class="exp-role">Operations &amp; Automation Consultant</div>
+              <div class="exp-org">PT Kasuat (Client: Alcavella)</div>
+              <ul class="exp-bullets">
+                <li>Partnered through PT Kasuat as an external industrial engineering and operations consultant supporting Alcavella's operational improvement initiatives.</li>
+                <li>Designed structured facility and warehouse layout suggestions to optimize space utilization, material flow paths, and workstation ergonomics.</li>
+                <li>Built custom workflow and reporting automations to eliminate repetitive manual tracking and improve operational visibility for management.</li>
+                <li>Revitalized and standardized 5R (Seiri, Seiton, Seiso, Seiketsu, Shitsuke) floor discipline, visual labeling, and audit checklists across work zones.</li>
+                <li>Translated industrial engineering assessments into practical, low-friction SOPs that frontline operators could adopt immediately.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="exp-item reveal">
+            <div>
+              <div class="exp-period">2024 – Present</div>
+              <div class="exp-loc">Bandung, West Java</div>
+            </div>
+            <div>
+              <div class="exp-role">Product Manager</div>
+              <div class="exp-org"><a href="https://praktis.co/" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">PT. Prakasa Triputra Solusi (Praktis / Triputra Group)</a></div>
+              <ul class="exp-bullets">
+                <li>Spearheaded zero-to-one implementation and company-wide adoption of WMS.Praktis and <a href="https://simpan.praktis.co/" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Simpan.Praktis</a>, transforming both platforms from zero active usage into core daily fulfillment systems.</li>
+                <li>Authored and drove delivery of 200+ FE/BE product tickets containing PRDs, user flows, interactive UI mockups, endpoint and variable mappings, and comprehensive edge-case matrices.</li>
+                <li>Acted as the dedicated technical bridge between warehouse floor operations, enterprise clients, and engineering teams—evaluating operational bottlenecks and owning execution through production release.</li>
+                <li>Built live WMS Ticket Radar web dashboards, advanced Google Sheets/Excel reconciliation models, and automated WhatsApp and Google Chat release alerting bots using Google Apps Script, Python, and Plane APIs.</li>
+                <li>Led end-to-end User Acceptance Testing (UAT), stock-variance reconciliation QA, and release sign-off to prevent inventory discrepancies across inbound, putaway, and outbound modules.</li>
+                <li>Standardized cross-functional sprint rituals, ticket prioritization frameworks, and operational rollout playbooks to accelerate engineering throughput and reduce rework.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="exp-item reveal">
+            <div>
+              <div class="exp-period">2022 – 2024</div>
+              <div class="exp-loc">Bandung, West Java</div>
+            </div>
+            <div>
+              <div class="exp-role">Product Support (Internal Transfer to IT)</div>
+              <div class="exp-org">PT. Prakasa Triputra Solusi (PTS.sc / Triputra Group)</div>
+              <ul class="exp-bullets">
+                <li>Served as primary technical liaison between warehouse operations, enterprise brand clients, and engineering teams for daily WMS ePTS operations and multi-marketplace API integrations.</li>
+                <li>Triaged live production incidents, isolated root causes across frontend and backend payloads, and filed reproducible bug reports complete with Chrome DevTools network/console logs and annotated evidence.</li>
+                <li>Validated hotfixes, database patches, and scheduled feature releases across staging and production environments before operational sign-off.</li>
+                <li>Audited operational order syncs, SKU stock ledgers, and marketplace webhook discrepancies to maintain high inventory accuracy across client accounts.</li>
+                <li>Authored clear troubleshooting SOPs and internal knowledge bases that significantly reduced recurring L1/L2 support escalations.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="exp-item reveal">
+            <div>
+              <div class="exp-period">2021 – 2022</div>
+              <div class="exp-loc">Bandung, West Java</div>
+            </div>
+            <div>
+              <div class="exp-role">Fulfillment Manager</div>
+              <div class="exp-org">PT. Prakasa Triputra Solusi (PTS.sc / Triputra Group)</div>
+              <ul class="exp-bullets">
+                <li>Directed end-to-end warehouse fulfillment operations—inbound receiving, bin putaway, cycle counting, stock opname, and outbound dispatch—across 2 regional hubs simultaneously (JNE Warehouse &amp; TitipAja).</li>
+                <li>Managed daily WMS ePTS execution and floor compliance, ensuring accurate real-time inventory movement from receiving docks to courier handover.</li>
+                <li>Coordinated client and marketplace SLA targets during peak campaign volumes, balancing daily throughput against order-cut-off deadlines.</li>
+                <li>Planned manpower allocation, shift rosters, and workstation balancing across picking, packing, and QC teams to eliminate dispatch bottlenecks.</li>
+                <li>Drove continuous operational and systemic process improvements using industrial engineering and root-cause analysis methods to lower fulfillment error rates.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="exp-item reveal">
+            <div>
+              <div class="exp-period">11/2019 – 11/2020</div>
+              <div class="exp-loc">Pasuruan, East Java</div>
+            </div>
+            <div>
+              <div class="exp-role">Unit Head of Warehouse Finishing Goods</div>
+              <div class="exp-org">PT. Tirta Fresindo Jaya (Mayora Group)</div>
+              <ul class="exp-bullets">
+                <li>Supervised high-volume incoming raw materials and outgoing finished goods flow within a fast-moving consumer goods (FMCG) manufacturing environment.</li>
+                <li>Managed daily shift schedules, task assignments, and floor safety discipline for warehouse helpers, forklift/reach-truck operators, and stockkeepers.</li>
+                <li>Planned daily and weekly loading/unloading dock schedules to align production line output with regional distribution fleet arrivals.</li>
+                <li>Coordinated preventive maintenance schedules for forklifts, reach trucks, and warehouse handling equipment to minimize operational downtime.</li>
+                <li>Enforced ISO 22000 (FSSC), Halal System, GMP, and 5R warehouse hygiene standards alongside routine stock accuracy audits.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="background">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <h2 class="section-title">Background &amp; stack</h2>
+            <p class="section-sub">Industrial engineering fundamentals paired with practical software specification, scripting automation, and cross-platform QA.</p>
+          </div>
+        </div>
+
+        <div class="bg-grid">
+          <div class="panel reveal">
+            <h3>Education &amp; credentials</h3>
+            <div class="edu-title">Bachelor of Industrial Engineering (S.T.)</div>
+            <div class="edu-meta">University of Jenderal Achmad Yani (UNJANI) · 2015 – 2019 · GPA 3.46 / 4.00</div>
+            <p class="edu-desc">
+              Final research on Six Sigma quality improvement using experimental design at PT. Thursina Mediana Utama. Relevant coursework in Computer Programming Fundamentals, Information Systems Design (SIM), E-Commerce Systems, System Modeling &amp; Simulation, and Statistical Quality Control.
+            </p>
+            <ul class="cert-list">
+              <li><span>Google Gapura Digital — Handal Digital</span><span class="cert-year">Google ID</span></li>
+              <li><span>ISO 22000 Lead Implementer (FSSC), GMP &amp; 5R</span><span class="cert-year">Mayora</span></li>
+              <li><span>ASEAN SAP/ERP International Prep</span><span class="cert-year">2017</span></li>
+              <li><span>CEO — Industrial Engineering Festival 4.0</span><span class="cert-year">2018 – 2019</span></li>
+              <li><span>Lab Assistant (LPTI) &amp; Ethics Coordinator</span><span class="cert-year">2017 – 2019</span></li>
+            </ul>
+          </div>
+
+          <div class="panel reveal reveal-delay-1">
+            <h3>Core capabilities</h3>
+            <div class="skill-group">
+              <div class="skill-group-title">Product &amp; workflow</div>
+              <div class="tag-list">
+                <span class="tag">Product Management</span>
+                <span class="tag">Workflow Architecture</span>
+                <span class="tag">PRD &amp; User Flows</span>
+                <span class="tag">WMS / OMS</span>
+                <span class="tag">Jira &amp; Plane</span>
+                <span class="tag">UAT &amp; Agile Sprint</span>
+                <span class="tag">Six Sigma</span>
+                <span class="tag">Process Auditing</span>
+              </div>
+            </div>
+
+            <div class="skill-group">
+              <div class="skill-group-title">Data, automation &amp; QA</div>
+              <div class="tag-list">
+                <span class="tag">Google Apps Script</span>
+                <span class="tag">Python Scripting</span>
+                <span class="tag">Google Sheets (Adv.)</span>
+                <span class="tag">Microsoft Excel (Adv.)</span>
+                <span class="tag">Exploratory QA</span>
+                <span class="tag">Bug Reporting</span>
+                <span class="tag">Chrome DevTools</span>
+                <span class="tag">Root-Cause Analysis</span>
+                <span class="tag">SAP / ERP</span>
+              </div>
+            </div>
+
+            <div class="skill-group">
+              <div class="skill-group-title">Languages &amp; platforms</div>
+              <div class="tag-list">
+                <span class="tag">Indonesian (Native)</span>
+                <span class="tag">English (Fluent)</span>
+                <span class="tag">Windows / macOS / Android</span>
+                <span class="tag">Inventory Reconciliation</span>
+                <span class="tag">SOP Documentation</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="connect-section" id="connect">
+      <div class="container">
+        <div class="connect-box reveal">
+          <div>
+            <h2>Connect across platforms</h2>
+            <p>Direct links to repositories, career history, social profiles, and email for product consulting, workflow automation, Web3 builds, or security QA.</p>
+          </div>
+
+          <div class="social-cards">
+            <a class="social-pill" href="https://github.com/gondrongmedsos-lgtm" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+              <span>GitHub</span>
+            </a>
+
+            <a class="social-pill" href="https://www.linkedin.com/in/wandi-maulana-72186a190" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+              <span>LinkedIn</span>
+            </a>
+
+            <a class="social-pill" href="https://instagram.com/wandimaulanaa" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+              <span>Instagram</span>
+            </a>
+
+            <a class="social-pill" href="https://x.com/wandimaulanaa" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
+              <span>X</span>
+            </a>
+
+            <a class="social-pill" href="https://www.facebook.com/share/1ETV2rfZ82/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              <span>Facebook</span>
+            </a>
+
+            <a class="social-pill" href="mailto:wandimaulanaaaa@gmail.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <span>Email</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>Wandi Maulana, S.T. — Bandung / Sumedang, West Java</span>
+    <span class="footer-mono">wandimaulana.cv · @gondrongless · 2026</span>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+    <div class="lightbox-bar">
+      <span class="lightbox-title" id="lightboxTitle"></span>
+      <div class="lightbox-actions">
+        <button type="button" class="lightbox-mode-btn" id="lightboxModeBtn" hidden>Original sheet</button>
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close image preview">Close</button>
+      </div>
+    </div>
+    <img src="" alt="" class="lightbox-img" id="lightboxImg" />
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const header = document.getElementById('siteHeader');
+      const progress = document.getElementById('scrollProgress');
+      const navContainer = document.getElementById('navLinks');
+      const navIndicator = document.getElementById('navIndicator');
+      const toastStack = document.getElementById('toastStack');
+      const desktopNavLinks = Array.from(document.querySelectorAll('.nav-links a'));
+      const navLinks = document.querySelectorAll('.nav-links a, .mobile-drawer-links a');
+      const mainEl = document.getElementById('top');
+      const heroSection = document.querySelector('.hero');
+      const sections = ['work', 'showcase', 'experience', 'background', 'connect']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      const deckPanels = [heroSection, ...sections].filter(Boolean);
+
+      // Kinetic Toast System
+      function showToast(title, sub) {
+        if (!toastStack) return;
+        while (toastStack.children.length >= 3) {
+          toastStack.firstElementChild.remove();
+        }
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.innerHTML = `<span class="toast-dot" aria-hidden="true"></span><div class="toast-content"><span class="toast-title"></span>${sub ? '<span class="toast-sub"></span>' : ''}</div><span class="toast-bar" aria-hidden="true"></span>`;
+        el.querySelector('.toast-title').textContent = title;
+        if (sub) el.querySelector('.toast-sub').textContent = sub;
+        toastStack.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+          el.classList.remove('show');
+          el.classList.add('hide');
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      }
+
+      // Wrap each section into an Algora-style Sticky Stacking Deck panel (.deck-panel-body + .deck-panel-shade)
+      const deckMeta = [];
+      const sectionLabels = ['01 / 06 · OPERATOR PROFILE', '02 / 06 · SELECTED WORK', '03 / 06 · LIVE SHOWCASE', '04 / 06 · EXPERIENCE LEDGER', '05 / 06 · BACKGROUND & STACK', '06 / 06 · CONNECT'];
+      deckPanels.forEach((sec, idx) => {
+        sec.classList.add('deck-panel');
+        sec.style.zIndex = String(10 + idx);
+
+        const bodyWrap = document.createElement('div');
+        bodyWrap.className = 'deck-panel-body';
+        while (sec.firstChild) {
+          bodyWrap.appendChild(sec.firstChild);
+        }
+        const shade = document.createElement('div');
+        shade.className = 'deck-panel-shade';
+        shade.setAttribute('aria-hidden', 'true');
+
+        // Add subtle Algora-style index counter to sections 02-06
+        if (idx > 0) {
+          const headTarget = bodyWrap.querySelector('.section-head > div, .connect-box > div');
+          if (headTarget) {
+            const idxBadge = document.createElement('div');
+            idxBadge.className = 'deck-index';
+            idxBadge.textContent = sectionLabels[idx] || `0${idx + 1} / 0${deckPanels.length}`;
+            headTarget.insertBefore(idxBadge, headTarget.firstChild);
+          }
+        }
+
+        sec.appendChild(bodyWrap);
+        sec.appendChild(shade);
+        deckMeta.push({ el: sec, body: bodyWrap, shade });
+      });
+
+      // Compute Algora dynamic sticky top anchor per panel so tall sections scroll fully before sticking
+      function updateStickyAnchors() {
+        const vh = window.innerHeight || 800;
+        const headerH = 64;
+        deckMeta.forEach((item) => {
+          const h = item.el.offsetHeight;
+          const stickyTop = Math.min(headerH, vh - h - 16);
+          item.el.style.top = `${Math.round(stickyTop)}px`;
+        });
+      }
+
+      // Algora TalentGroupStack depth scale-down (1.0 -> 0.92) & shade veil (0 -> 0.82) on overlap
+      function updateDeckStack() {
+        const vh = window.innerHeight || 800;
+        for (let i = 0; i < deckMeta.length; i += 1) {
+          const cur = deckMeta[i];
+          const next = deckMeta[i + 1];
+          if (!next) {
+            cur.body.style.transform = '';
+            cur.shade.style.opacity = '0';
+            continue;
+          }
+          const nextTop = next.el.getBoundingClientRect().top;
+          const denom = Math.max(240, Math.min(vh - 16, cur.el.offsetHeight));
+          const p = Math.min(1, Math.max(0, 1 - nextTop / denom));
+          if (p > 0.002) {
+            const scale = 1 - 0.08 * p;
+            cur.body.style.willChange = p < 0.995 ? 'transform' : 'auto';
+            cur.body.style.transform = `scale(${scale.toFixed(4)})`;
+            cur.shade.style.opacity = (0.82 * p).toFixed(3);
+          } else {
+            cur.body.style.willChange = 'auto';
+            cur.body.style.transform = '';
+            cur.shade.style.opacity = '0';
+          }
+        }
+      }
+
+      // Compute exact natural document Y of any sticky deck panel (immune to sticky offset!)
+      function getNaturalPanelTop(targetEl) {
+        let y = mainEl ? mainEl.offsetTop : 64;
+        for (const panel of deckPanels) {
+          if (panel === targetEl) break;
+          y += panel.offsetHeight;
+        }
+        return Math.max(0, y - 64);
+      }
+
+      // Position sliding pill indicator inside desktop toolbar
+      function moveNavIndicator(targetLink) {
+        if (!navContainer || !navIndicator) return;
+        if (!targetLink) {
+          navIndicator.style.opacity = '0';
+          return;
+        }
+        const navRect = navContainer.getBoundingClientRect();
+        const linkRect = targetLink.getBoundingClientRect();
+        const offsetX = linkRect.left - navRect.left;
+        navIndicator.style.width = `${Math.round(linkRect.width)}px`;
+        navIndicator.style.transform = `translate3d(${Math.round(offsetX)}px, 0, 0)`;
+        navIndicator.style.opacity = '1';
+      }
+
+      let currentActiveLink = null;
+      desktopNavLinks.forEach((link) => {
+        link.addEventListener('mouseenter', () => moveNavIndicator(link));
+      });
+      if (navContainer) {
+        navContainer.addEventListener('mouseleave', () => moveNavIndicator(currentActiveLink));
+      }
+      window.addEventListener('resize', () => {
+        updateStickyAnchors();
+        updateDeckStack();
+        moveNavIndicator(currentActiveLink);
+      }, { passive: true });
+
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => {
+          updateStickyAnchors();
+          updateDeckStack();
+        });
+        deckPanels.forEach((p) => ro.observe(p));
+      }
+
+      // Kinetic smooth scroll on toolbar & anchor clicks + arrival zoom-in pulse
+      function animateScrollTo(targetEl, label) {
+        if (!targetEl) return;
+        const targetY = getNaturalPanelTop(targetEl);
+        const startY = window.scrollY;
+        const distance = targetY - startY;
+        const duration = Math.min(760, Math.max(400, Math.abs(distance) * 0.34));
+        let startTime = null;
+
+        function easeOutQuint(t) {
+          return 1 - Math.pow(1 - t, 5);
+        }
+
+        function step(timestamp) {
+          if (!startTime) startTime = timestamp;
+          const elapsed = timestamp - startTime;
+          const t = Math.min(1, elapsed / duration);
+          window.scrollTo({ top: startY + distance * easeOutQuint(t), behavior: 'instant' });
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            targetEl.classList.remove('section-focus-in');
+            void targetEl.offsetWidth;
+            targetEl.classList.add('section-focus-in');
+            targetEl.addEventListener('animationend', () => {
+              targetEl.classList.remove('section-focus-in');
+            }, { once: true });
+            targetEl.querySelectorAll('.reveal').forEach((el) => {
+              el.dataset.revealState = 'visible';
+              el.classList.add('in-view');
+            });
+            if (label) showToast(`Jumped to ${label}`, targetEl.id ? `#${targetEl.id}` : '#top');
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+          const href = anchor.getAttribute('href');
+          if (!href || href === '#') return;
+          const targetEl = href === '#top' ? heroSection : document.querySelector(href);
+          if (!targetEl) return;
+          e.preventDefault();
+          const matchingDesktop = desktopNavLinks.find((l) => l.getAttribute('href') === href);
+          if (matchingDesktop) {
+            currentActiveLink = matchingDesktop;
+            moveNavIndicator(matchingDesktop);
+          }
+          const isToolbar = Boolean(anchor.closest('.nav-links, .mobile-drawer-links'));
+          animateScrollTo(targetEl, isToolbar ? anchor.textContent.trim() : '');
+          history.replaceState(null, '', href);
+        });
+      });
+
+      // Scroll progress bar + subtle grid parallax + active section spy + Algora deck stack
+      let ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const scrollY = window.scrollY || window.pageYOffset;
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
+          progress.style.transform = `scaleX(${ratio})`;
+          header.classList.toggle('scrolled', scrollY > 12);
+
+          if (!reducedMotion) {
+            document.documentElement.style.setProperty('--scroll-offset', `${Math.round(scrollY * 0.16)}px`);
+          }
+
+          let activeId = '';
+          if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+            activeId = 'connect';
+          } else {
+            for (const sec of sections) {
+              const naturalTop = getNaturalPanelTop(sec);
+              if (scrollY + 180 >= naturalTop) activeId = sec.id;
+            }
+          }
+          let matchedDesktop = null;
+          navLinks.forEach((link) => {
+            const isActive = link.getAttribute('href') === `#${activeId}`;
+            link.classList.toggle('active', isActive);
+            if (isActive && link.closest('.nav-links')) matchedDesktop = link;
+          });
+          currentActiveLink = matchedDesktop;
+          moveNavIndicator(matchedDesktop);
+
+          updateDeckStack();
+          ticking = false;
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      updateStickyAnchors();
+      onScroll();
+
+      // Bidirectional zoom-in reveal for cards & items (scrolling down AND up)
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              const el = entry.target;
+              if (entry.isIntersecting) {
+                el.dataset.revealState = 'visible';
+                el.classList.add('in-view');
+              } else {
+                const top = entry.boundingClientRect.top;
+                el.classList.remove('in-view');
+                el.dataset.revealState = top < 0 ? 'above' : 'below';
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: '-32px 0px -28px 0px' }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => {
+          el.dataset.revealState = 'visible';
+          el.classList.add('in-view');
+        });
+      }
+
+      // Algora StoryFocus: on touch devices, auto-light centered showcase card on scroll
+      if (!reducedMotion && window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+        const storyObs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              entry.target.dataset.lit = entry.isIntersecting ? 'true' : 'false';
+            });
+          },
+          { rootMargin: '-45% 0px -44% 0px' }
+        );
+        document.querySelectorAll('.gallery-card').forEach((card) => storyObs.observe(card));
+      }
+
+      // Mobile navigation drawer
+      const menuToggle = document.getElementById('menuToggle');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      menuToggle.addEventListener('click', () => {
+        const open = mobileDrawer.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', String(open));
+      });
+      mobileDrawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileDrawer.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // Dossier tabs (with zoom-in panel transition + toast)
+      const tabs = document.querySelectorAll('.dossier-tab');
+      const panels = {
+        architecture: document.getElementById('tab-architecture'),
+        shipped: document.getElementById('tab-shipped'),
+        security: document.getElementById('tab-security')
+      };
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+          Object.entries(panels).forEach(([key, panel]) => {
+            panel.hidden = key !== target;
+          });
+          showToast(`Dossier: ${tab.textContent.trim()}`, 'operator://wandi-maulana');
+        });
+      });
+
+      // Project category filter (with staggered zoom-in pop + sticky recalc + toast)
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('.project-card');
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          let visibleIdx = 0;
+          cards.forEach((card) => {
+            const shouldHide = filter !== 'all' && card.dataset.category !== filter;
+            card.hidden = shouldHide;
+            card.classList.remove('card-pop');
+            if (!shouldHide) {
+              card.dataset.revealState = 'visible';
+              card.classList.add('in-view');
+              card.style.animationDelay = `${visibleIdx * 55}ms`;
+              void card.offsetWidth;
+              card.classList.add('card-pop');
+              visibleIdx += 1;
+            }
+          });
+          requestAnimationFrame(() => {
+            updateStickyAnchors();
+            updateDeckStack();
+          });
+          showToast(`Filter: ${btn.textContent.trim()}`, `${visibleIdx} projects shown`);
+        });
+      });
+
+      // Resume download toast
+      document.querySelectorAll('a[download]').forEach((dl) => {
+        dl.addEventListener('click', () => {
+          showToast('Downloading resume', 'CV-Wandi-Maulana.pdf');
+        });
+      });
+
+      // Copy email + toast
+      const copyBtn = document.getElementById('copyEmailBtn');
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText('wandimaulanaaaa@gmail.com');
+          copyBtn.textContent = 'Copied';
+          showToast('Email copied', 'wandimaulanaaaa@gmail.com');
+          setTimeout(() => { copyBtn.textContent = 'Copy email'; }, 1800);
+        } catch {
+          copyBtn.textContent = 'wandimaulanaaaa@gmail.com';
+        }
+      });
+
+      // Lightbox modal for showcase gallery (supports Dark Blueprint / Original Sheet toggle)
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxTitle = document.getElementById('lightboxTitle');
+      const lightboxClose = document.getElementById('lightboxClose');
+      const lightboxModeBtn = document.getElementById('lightboxModeBtn');
+
+      function closeLightbox() {
+        lightbox.hidden = true;
+        lightboxImg.src = '';
+        lightboxImg.classList.remove('blueprint-dark');
+        lightboxModeBtn.hidden = true;
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('[data-lightbox-src]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isBlueprint = btn.dataset.visualMode === 'dark-blueprint';
+          lightboxImg.src = btn.dataset.lightboxSrc;
+          lightboxImg.alt = btn.dataset.lightboxTitle;
+          lightboxTitle.textContent = btn.dataset.lightboxTitle;
+          lightboxImg.classList.toggle('blueprint-dark', isBlueprint);
+          lightboxModeBtn.hidden = !isBlueprint;
+          lightboxModeBtn.textContent = 'Original sheet';
+          lightbox.hidden = false;
+          document.body.style.overflow = 'hidden';
+          lightboxClose.focus();
+        });
+      });
+
+      lightboxModeBtn.addEventListener('click', () => {
+        const dark = lightboxImg.classList.toggle('blueprint-dark');
+        lightboxModeBtn.textContent = dark ? 'Original sheet' : 'Dark blueprint';
+      });
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+      });
+    })();
+  </script>
+</body>
+</html>
